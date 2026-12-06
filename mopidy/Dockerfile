@@ -32,7 +32,6 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     Mopidy-Local \
     Mopidy-Mobile \
     Mopidy-MPD \
-    Mopidy-Scrobbler \
     Mopidy-Spotify==5.0.0a3 \
     Mopidy-TuneIn
 

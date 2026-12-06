@@ -103,7 +103,6 @@ Choose the setup that best fits your needs:
 The Mopidy configuration for the Icecast setup is in `mopidy-icesnap/mopidy/mopidy-icecast.conf`. Important sections to configure:
 
 - **[spotify]**: Add your `client_id` and `client_secret` from [Mopidy Spotify Authentication](https://mopidy.com/ext/spotify/#authentication)
-- **[scrobbler]**: Optional Last.fm scrobbler configuration
 
 For the Snapcast setup, review the `snapserver.conf` file. Spotify Connect needs no credentials in config: the librespot container is discovered via zeroconf and authenticates when you select it in the Spotify app (credentials are then cached in its cache volume).
 
