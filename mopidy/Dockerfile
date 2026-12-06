@@ -17,6 +17,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     dumb-init \
     libshout3 \
     mopidy \
+    patch \
     python3-pip \
     sudo
 
@@ -26,7 +27,7 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     mkdir -p ~/.config/pip \
  && printf "[global]\nbreak-system-packages = true\n" | tee ~/.config/pip/pip.conf \
  && pip install --ignore-installed \
-    "Mopidy<4.0" \
+    "Mopidy==3.4.2" \
     Mopidy-Iris \
     Mopidy-Local \
     Mopidy-Mobile \
@@ -34,6 +35,15 @@ RUN --mount=type=cache,target=/root/.cache/pip \
     Mopidy-Scrobbler \
     Mopidy-Spotify==5.0.0a3 \
     Mopidy-TuneIn
+
+# Mopidy 3.4.2 + Debian 13's GStreamer 1.26.2: every http stream lookup (radio, TuneIn)
+# fails with "'StructureWrapper' object has no attribute 'get_name'" and queues nothing.
+# Backport of upstream's fix (mopidy#2205, Mopidy 4.x only). Mopidy stays on 3.x because
+# Mopidy-Iris has no release that loads on Mopidy 4 (jaedb/Iris#999); drop this patch and
+# the 3.4.2 pin together when moving to 4. patch fails the build if it no longer applies.
+COPY patches/mopidy-3.4.2-gst-1.26-structure-name.patch /tmp/
+RUN patch -d /usr/local/lib/python3.13/dist-packages -p1 < /tmp/mopidy-3.4.2-gst-1.26-structure-name.patch \
+ && rm /tmp/mopidy-3.4.2-gst-1.26-structure-name.patch
 
 RUN curl -L -o gst-plugin-spotify_${GST_PLUGIN_SPOTIFY_VERSION_FILE}_${ARCH}.deb https://github.com/kingosticks/gst-plugins-rs-build/releases/download/gst-plugin-spotify_${GST_PLUGIN_SPOTIFY_VERSION_PATH}/gst-plugin-spotify_${GST_PLUGIN_SPOTIFY_VERSION_FILE}_${ARCH}.deb \
  && dpkg -i gst-plugin-spotify_${GST_PLUGIN_SPOTIFY_VERSION_FILE}_${ARCH}.deb \
