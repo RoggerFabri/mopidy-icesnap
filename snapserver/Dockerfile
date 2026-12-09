@@ -11,6 +11,7 @@ RUN apt update && apt upgrade -y \
     ca-certificates \
     curl \
     dumb-init \
+    libkeepalive0 \
     python3-minimal \
  && curl -sLO https://github.com/badaix/snapcast/releases/download/v${snapcast_version}/snapserver_${snapcast_version}-1_${target_arch}_${dist}.deb \
  && dpkg -i snapserver_${snapcast_version}-1_${target_arch}_${dist}.deb \
@@ -27,6 +28,18 @@ COPY meta_librespot.py /usr/share/snapserver/plug-ins/meta_librespot.py
 RUN chmod +x /usr/share/snapserver/plug-ins/meta_librespot.py
 
 EXPOSE 1704 1705 1780
+
+# TCP keepalive on snapserver's sockets, so a client that vanished without closing its
+# connection (power loss, Wi-Fi drop, reboot) is dropped after ~16 s instead of staying until
+# something is written to it. Until then a reconnecting client with the same ID gets no stream
+# changes: they go to the dead session (snapcast/snapcast#1575). Accepted sockets inherit
+# SO_KEEPALIVE from the listening socket libkeepalive sets it on. A session with audio in flight
+# is never probed; the stack's net.ipv4.tcp_retries2 covers that. Remove once a snapcast release
+# includes snapcast/snapcast#1576.
+ENV LD_PRELOAD=/usr/lib/libkeepalive.so \
+    KEEPIDLE=10 \
+    KEEPINTVL=2 \
+    KEEPCNT=3
 
 ENTRYPOINT ["dumb-init", "--"]
 CMD ["snapserver"]
