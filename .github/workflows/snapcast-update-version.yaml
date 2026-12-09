@@ -47,6 +47,11 @@ jobs:
           body: |
             Bump Snapcast to the latest upstream release via `tools/update_snapcast_version.py`.
 
+            Before merging: if this release includes snapcast/snapcast#1576, remove the keepalive
+            workaround too: the libkeepalive `ENV` and `libkeepalive0` in `snapserver/Dockerfile`, and the
+            `tcp_retries2` sysctl in `mopidy-snapserver/docker-compose.yaml` and in docker-stacks
+            `rpi4/mopidysnapserver/docker-compose.yml`.
+
             Automated update triggered by the scheduled workflow.
 
       # A single dispatch of this event-type triggers every workflow listening

@@ -47,6 +47,11 @@ services:
     image: rfabri/snapserver:arm64v8-latest
     restart: unless-stopped
     command: snapserver
+    # Drop a client that vanished mid-stream after ~100 s instead of ~15 min; pairs with the
+    # image's TCP keepalive (see snapserver/Dockerfile). Applies to this container's network only.
+    # Remove once a snapcast release includes snapcast/snapcast#1576.
+    sysctls:
+      net.ipv4.tcp_retries2: 8
     ports:
       - "1704:1704"
       - "1705:1705"

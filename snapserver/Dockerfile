@@ -3,6 +3,8 @@ LABEL Author="Rogger Fabri"
 
 ENV DEBIAN_FRONTEND=noninteractive
 
+# On a version bump: if the release includes snapcast/snapcast#1576, remove the keepalive
+# workaround (see the ENV block below).
 ARG snapcast_version=0.35.0
 ARG target_arch=arm64
 ARG dist=bookworm
@@ -33,9 +35,12 @@ EXPOSE 1704 1705 1780
 # connection (power loss, Wi-Fi drop, reboot) is dropped after ~16 s instead of staying until
 # something is written to it. Until then a reconnecting client with the same ID gets no stream
 # changes: they go to the dead session (snapcast/snapcast#1575). Accepted sockets inherit
-# SO_KEEPALIVE from the listening socket libkeepalive sets it on. A session with audio in flight
-# is never probed; the stack's net.ipv4.tcp_retries2 covers that. Remove once a snapcast release
-# includes snapcast/snapcast#1576.
+# SO_KEEPALIVE from the listening socket libkeepalive sets it on. The flip side: a client on an
+# idle stream that is unreachable for ~16 s is dropped too, and reconnects by itself.
+# A session with audio in flight is never probed; net.ipv4.tcp_retries2: 8 in the compose file
+# covers that (mopidy-snapserver/docker-compose.yaml here, rpi4/mopidysnapserver in docker-stacks).
+# Remove this ENV, libkeepalive0 above and both sysctls once a snapcast release includes
+# snapcast/snapcast#1576.
 ENV LD_PRELOAD=/usr/lib/libkeepalive.so \
     KEEPIDLE=10 \
     KEEPINTVL=2 \
