@@ -4,7 +4,7 @@ permissions:
 
 on:
   workflow_dispatch:
-  # Weekly rebuild without the layer cache, so Debian security fixes reach the image
+  # Weekly rebuild without the layer cache, so OS security fixes reach the image
   # even when nothing under mopidy/ changes
   schedule:
     - cron: "43 4 * * 1"

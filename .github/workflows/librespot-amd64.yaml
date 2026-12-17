@@ -4,6 +4,10 @@ permissions:
 
 on:
   workflow_dispatch:
+  # Weekly rebuild without the layer cache, so OS security fixes reach the image
+  # even when nothing under librespot/ changes
+  schedule:
+    - cron: "43 4 * * 1"
   pull_request:
     branches:
       - "master"
@@ -33,6 +37,7 @@ jobs:
         with:
           push: ${{ github.event_name != 'pull_request' }}
           pull: true
+          no-cache: ${{ github.event_name == 'schedule' }}
           context: "${{ github.server_url }}/${{ github.repository }}.git#${{ github.ref }}:librespot"
           tags: |
             ${{ secrets.DOCKERHUB_SLUG }}/librespot:amd64-latest
