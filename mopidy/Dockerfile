@@ -8,9 +8,13 @@ ARG GST_PLUGIN_SPOTIFY_VERSION_FILE=0.15.0.alpha.1-4
 
 ENV DEBIAN_FRONTEND=noninteractive
 
+# python3-pip goes in without its Recommends (build-essential, python3-dev): every
+# extension below ships a pure-Python wheel, and the compiler toolchain only added
+# libc6-dev/linux-libc-dev, the bulk of the image's CVEs.
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
     apt update \
+ && apt upgrade -y \
  && apt install -y \
     ca-certificates \
     curl \
@@ -18,8 +22,8 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     libshout3 \
     mopidy \
     patch \
-    python3-pip \
-    sudo
+    sudo \
+ && apt install -y --no-install-recommends python3-pip
 
 # Debian's python3-* packages (typing_extensions, idna, ...) have no RECORD file,
 # so pip cannot upgrade them for the Mopidy extensions: install pip's copies over them.
